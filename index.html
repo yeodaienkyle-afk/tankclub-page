@@ -12,17 +12,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-
 </style>
 </head>
 <body>
-<script>
-window.onerror = function(msg, src, line, col, err) {
-  var st = document.getElementById("status");
-  if (st) { st.style.display = "block"; st.style.color = "#ff6b6b"; st.textContent = "ERROR: " + msg + " @ " + (src||"") + ":" + line; }
-  return false;
-};
-window.addEventListener("unhandledrejection", function(e){
-  var st = document.getElementById("status");
-  if (st) { st.style.display = "block"; st.style.color = "#ff6b6b"; st.textContent = "PROMISE ERROR: " + (e.reason && e.reason.message ? e.reason.message : e.reason); }
-});
-</script>
 <canvas id="canvas"></canvas>
 <div id="status">Loading Doki Doki Tank Club: Final Battle...</div>
 <script>
@@ -41,9 +30,16 @@ window.__ugsBooted = false;
 function ugsBoot() {
   if (window.__ugsBooted || !window.gameZipURL) { return; }
   window.__ugsBooted = true;
-  var s1 = document.createElement("script"); s1.src = "renpy-pre.js";
-  var s2 = document.createElement("script"); s2.src = "renpy.js"; s2.async = true;
-  document.body.appendChild(s1); document.body.appendChild(s2);
+  function loadEngine() {
+    var s1 = document.createElement("script"); s1.src = "renpy-pre.js";
+    var s2 = document.createElement("script"); s2.src = "renpy.js"; s2.async = true;
+    document.body.appendChild(s1); document.body.appendChild(s2);
+  }
+  var bjs = document.createElement("script");
+  bjs.src = "https://cdn.babylonjs.com/babylon.js";
+  bjs.onload = loadEngine;
+  bjs.onerror = loadEngine;
+  document.body.appendChild(bjs);
 }
 function loadParts() {
   var parts = window.__parts, bufs = new Array(parts.length), left = parts.length, dead = false;
