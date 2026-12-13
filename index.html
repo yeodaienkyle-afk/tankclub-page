@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+<base href="https://cdn.jsdelivr.net/gh/yeodaienkyle-afk/ddlc-web@02582a797b743bfa262b0c3e14c24579f5a0dd25/">
+<meta charset="utf-8">
+<title>Doki Doki Tank Club: Final Battle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif}
+#canvas{position:absolute;top:0;left:0;width:100%;height:100%;background:#000;border:0 none}
+#status{position:absolute;top:45%;left:0;right:0;text-align:center;color:#fff;z-index:10;font-size:16px}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="status">Loading Doki Doki Tank Club: Final Battle...</div>
+<script>
+window.__parts = [
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/07cf45a7875db843742ef48747cd91c5_part-00.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/54dcf6968275842ae516034b53d42322_part-01.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/4f205fad8b86a1e2561feb56e1fe7f8b_part-02.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/369405c1b71b2be95370611c3e3d3a79_part-03.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/320094411d27f7f1f97ea23e6b178365_part-04.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/33a6684795f29b3be4a8e6709198ad9b_part-05.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/324f60da90da6d30e9dbedb8217b7f6a_part-06.",
+ "https://base44.app/api/apps/6b18aeed3cd05175728a31be/files/mp/public/6b18aeed3cd05175728a31be/0d6e95c270ed78e82cc81bec90de56e0_part-07."
+];
+window.gameZipURL = "";
+window.__ugsBooted = false;
+function ugsBoot() {
+  if (window.__ugsBooted || !window.gameZipURL) { return; }
+  window.__ugsBooted = true;
+  var s1 = document.createElement("script"); s1.src = "renpy-pre.js";
+  var s2 = document.createElement("script"); s2.src = "renpy.js"; s2.async = true;
+  document.body.appendChild(s1); document.body.appendChild(s2);
+}
+function loadParts() {
+  var parts = window.__parts, bufs = new Array(parts.length), left = parts.length, dead = false;
+  var st = document.getElementById("status");
+  function fail(){ if (dead) { return; } dead = true; if (st) { st.textContent = "Failed to load archive parts."; } }
+  parts.forEach(function (p, i) {
+    fetch(p, { cache: "force-cache" }).then(function (r) {
+      if (!r.ok) { throw new Error("part " + i); }
+      return r.arrayBuffer();
+    }).then(function (b) {
+      if (dead) { return; }
+      bufs[i] = b; left -= 1;
+      if (st) { st.textContent = "Loading archive " + (parts.length - left) + "/" + parts.length; }
+      if (left === 0) {
+        try { window.gameZipURL = URL.createObjectURL(new Blob(bufs, { type: "application/zip" })); if (st) { st.style.display = "none"; } ugsBoot(); }
+        catch (e) { fail(); }
+      }
+    }).catch(fail);
+  });
+}
+loadParts();
+</script>
+</body>
+</html>
